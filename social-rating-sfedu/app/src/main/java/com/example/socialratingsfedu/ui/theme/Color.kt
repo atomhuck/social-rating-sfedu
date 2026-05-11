@@ -2,20 +2,25 @@ package com.example.socialratingsfedu.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val SfeduBlue = Color(0xFF004A99)
-val SfeduBlueLight = Color(0xFF336EB2)
-val SfeduBlueDark = Color(0xFF00336B)
+// Modern Vibrant Palette
+val Primary = Color(0xFF6366F1)      // Indigo
+val PrimaryLight = Color(0xFF818CF8)
+val PrimaryDark = Color(0xFF4F46E5)
 
-val AccentGold = Color(0xFFFFD700)
+val Secondary = Color(0xFFEC4899)    // Pink
+val Tertiary = Color(0xFFF59E0B)     // Amber
 
-val BackgroundLight = Color(0xFFF5F7FA)
-val SurfaceLight = Color(0xFFFFFFFF)
+val Background = Color(0xFFF8FAFC)   // Slate 50
+val Surface = Color(0xFFFFFFFF)
 
-val BackgroundDark = Color(0xFF121212)
-val SurfaceDark = Color(0xFF1E1E1E)
+val Error = Color(0xFFEF4444)
+val Success = Color(0xFF10B981)
 
-val TextPrimaryLight = Color(0xFF1A1C1E)
-val TextSecondaryLight = Color(0xFF6C727A)
+val TextPrimary = Color(0xFF1E293B)  // Slate 800
+val TextSecondary = Color(0xFF64748B) // Slate 500
 
-val TextPrimaryDark = Color(0xFFE2E2E6)
-val TextSecondaryDark = Color(0xFFAFBAC6)
+// Dark Mode
+val BackgroundDark = Color(0xFF0F172A) // Slate 900
+val SurfaceDark = Color(0xFF1E293B)    // Slate 800
+val TextPrimaryDark = Color(0xFFF1F5F9)
+val TextSecondaryDark = Color(0xFF94A3B8)

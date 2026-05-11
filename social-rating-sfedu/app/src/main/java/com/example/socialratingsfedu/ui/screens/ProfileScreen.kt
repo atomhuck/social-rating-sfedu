@@ -22,8 +22,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.socialratingsfedu.model.HistoryItem
-import com.example.socialratingsfedu.ui.theme.SfeduBlue
 import com.example.socialratingsfedu.viewmodel.MainViewModel
+
+import androidx.compose.ui.graphics.Brush
+import com.example.socialratingsfedu.ui.theme.Primary
+import com.example.socialratingsfedu.ui.theme.PrimaryDark
+import com.example.socialratingsfedu.ui.theme.Secondary
 
 @Composable
 fun ProfileScreen(viewModel: MainViewModel) {
@@ -44,19 +48,29 @@ fun ProfileScreen(viewModel: MainViewModel) {
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-                .background(SfeduBlue)
-                .padding(top = 64.dp, bottom = 32.dp),
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(Primary, PrimaryDark)
+                    )
+                )
+                .padding(top = 64.dp, bottom = 40.dp),
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
+                Surface(
                     modifier = Modifier
-                        .size(80.dp)
-                        .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.2f)),
-                    contentAlignment = Alignment.Center
+                        .size(90.dp),
+                    shape = CircleShape,
+                    color = Color.White.copy(alpha = 0.2f)
                 ) {
-                    Icon(Icons.Filled.Star, contentDescription = null, tint = Color.White, modifier = Modifier.size(40.dp))
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            Icons.Filled.Star,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(44.dp)
+                        )
+                    }
                 }
                 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -64,39 +78,56 @@ fun ProfileScreen(viewModel: MainViewModel) {
                 Text(
                     text = user?.login ?: "Загрузка...",
                     color = Color.White,
-                    style = MaterialTheme.typography.titleLarge
-                )
-                
-                Text(
-                    text = (user?.score ?: 0).toString(),
-                    color = Color.White,
-                    style = MaterialTheme.typography.displayMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
                 
-                Text(
-                    text = "баллов",
-                    color = Color.White.copy(alpha = 0.8f),
-                    style = MaterialTheme.typography.bodyLarge
-                )
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(
+                        text = (user?.score ?: 0).toString(),
+                        color = Color.White,
+                        style = MaterialTheme.typography.displayMedium,
+                        fontWeight = FontWeight.Black
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "баллов",
+                        color = Color.White.copy(alpha = 0.8f),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(bottom = 12.dp)
+                    )
+                }
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(32.dp))
 
-        Text(
-            text = "История начислений",
-            modifier = Modifier.padding(horizontal = 24.dp),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
+        Row(
+            modifier = Modifier
+                .padding(horizontal = 24.dp)
+                .fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "История активности",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Icon(
+                Icons.Filled.History,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 24.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             items(historyItems) { item ->
                 HistoryCard(item)
@@ -109,23 +140,28 @@ fun ProfileScreen(viewModel: MainViewModel) {
 fun HistoryCard(item: HistoryItem) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Row(
             modifier = Modifier
-                .padding(16.dp)
+                .padding(20.dp)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(SfeduBlue.copy(alpha = 0.1f)),
-                contentAlignment = Alignment.Center
+            Surface(
+                modifier = Modifier.size(52.dp),
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
             ) {
-                Icon(Icons.Filled.History, contentDescription = null, tint = SfeduBlue)
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        Icons.Filled.History,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.width(16.dp))
@@ -134,21 +170,22 @@ fun HistoryCard(item: HistoryItem) {
                 Text(
                     text = item.description,
                     style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1
                 )
                 Text(
-                    text = item.createdAt.take(10), // Show only date
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    text = item.createdAt.take(10),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                 )
             }
 
             Text(
                 text = "+${item.points}",
-                color = SfeduBlue,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Black
             )
         }
     }

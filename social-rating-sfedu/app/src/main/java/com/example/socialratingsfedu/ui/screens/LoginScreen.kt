@@ -20,9 +20,12 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.socialratingsfedu.ui.theme.SfeduBlue
 import com.example.socialratingsfedu.viewmodel.AuthViewModel
 import kotlinx.coroutines.launch
+
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import com.example.socialratingsfedu.R
 
 @Composable
 fun LoginScreen(viewModel: AuthViewModel, onLoginSuccess: () -> Unit) {
@@ -42,27 +45,26 @@ fun LoginScreen(viewModel: AuthViewModel, onLoginSuccess: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Box(
+        Image(
+            painter = painterResource(id = R.drawable.logo),
+            contentDescription = "Logo",
             modifier = Modifier
-                .size(100.dp)
+                .size(240.dp)
                 .clip(RoundedCornerShape(24.dp))
-                .background(SfeduBlue),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "ЮФУ",
-                color = Color.White,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
+        )
 
         Spacer(modifier = Modifier.height(32.dp))
 
         Text(
-            text = "Вход в систему",
+            text = "Социальный рейтинг",
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.ExtraBold,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Text(
+            text = "Добро пожаловать в ЮФУ",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
         )
 
         Spacer(modifier = Modifier.height(48.dp))
@@ -71,10 +73,14 @@ fun LoginScreen(viewModel: AuthViewModel, onLoginSuccess: () -> Unit) {
             value = login,
             onValueChange = { login = it },
             label = { Text("Логин") },
-            leadingIcon = { Icon(Icons.Filled.Person, contentDescription = null) },
+            leadingIcon = { Icon(Icons.Filled.Person, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            enabled = !isLoading
+            enabled = !isLoading,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f)
+            )
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -83,30 +89,36 @@ fun LoginScreen(viewModel: AuthViewModel, onLoginSuccess: () -> Unit) {
             value = password,
             onValueChange = { password = it },
             label = { Text("Пароль") },
-            leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = null) },
+            leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
             trailingIcon = {
                 IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
                     Icon(
                         if (isPasswordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                        contentDescription = null
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
             },
             visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            enabled = !isLoading
+            enabled = !isLoading,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f)
+            )
         )
 
         if (error != null) {
             Text(
                 text = error!!,
                 color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(top = 16.dp)
+                modifier = Modifier.padding(top = 16.dp),
+                style = MaterialTheme.typography.bodyMedium
             )
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(40.dp))
 
         Button(
             onClick = { 
@@ -116,15 +128,15 @@ fun LoginScreen(viewModel: AuthViewModel, onLoginSuccess: () -> Unit) {
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp),
+                .height(60.dp),
             shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = SfeduBlue),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp),
             enabled = !isLoading && login.isNotBlank() && password.isNotBlank()
         ) {
             if (isLoading) {
-                CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(24.dp))
             } else {
-                Text("Войти", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Text("Войти", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

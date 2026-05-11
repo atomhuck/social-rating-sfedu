@@ -1,5 +1,6 @@
 package com.example.socialratingsfedu.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -21,9 +22,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.socialratingsfedu.model.User
-import com.example.socialratingsfedu.ui.theme.AccentGold
-import com.example.socialratingsfedu.ui.theme.SfeduBlue
 import com.example.socialratingsfedu.viewmodel.MainViewModel
+
+import androidx.compose.ui.graphics.Brush
+import com.example.socialratingsfedu.ui.theme.Primary
+import com.example.socialratingsfedu.ui.theme.PrimaryDark
+import com.example.socialratingsfedu.ui.theme.Secondary
+import com.example.socialratingsfedu.ui.theme.Tertiary
 
 @Composable
 fun LeaderboardScreen(viewModel: MainViewModel) {
@@ -41,30 +46,44 @@ fun LeaderboardScreen(viewModel: MainViewModel) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(SfeduBlue)
-                .padding(top = 64.dp, bottom = 32.dp),
+                .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(Secondary, Primary)
+                    )
+                )
+                .padding(top = 64.dp, bottom = 40.dp),
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(
-                    Icons.Filled.EmojiEvents,
-                    contentDescription = null,
-                    tint = AccentGold,
-                    modifier = Modifier.size(64.dp)
-                )
+                Surface(
+                    modifier = Modifier.size(80.dp),
+                    shape = CircleShape,
+                    color = Color.White.copy(alpha = 0.2f)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            Icons.Filled.EmojiEvents,
+                            contentDescription = null,
+                            tint = Tertiary,
+                            modifier = Modifier.size(48.dp)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "Таблица лидеров",
+                    text = "Зал славы ЮФУ",
                     color = Color.White,
                     style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.ExtraBold
                 )
             }
         }
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             itemsIndexed(entries) { index, entry ->
                 LeaderboardRow(entry, index + 1)
@@ -75,24 +94,27 @@ fun LeaderboardScreen(viewModel: MainViewModel) {
 
 @Composable
 fun LeaderboardRow(user: User, rank: Int) {
-    val backgroundColor = when (rank) {
-        1 -> AccentGold.copy(alpha = 0.1f)
-        2 -> Color.Gray.copy(alpha = 0.1f)
-        3 -> Color(0xFFCD7F32).copy(alpha = 0.1f)
-        else -> MaterialTheme.colorScheme.surface
-    }
-
+    val isTop3 = rank <= 3
+    
     val rankColor = when (rank) {
-        1 -> AccentGold
-        2 -> Color.Gray
-        3 -> Color(0xFFCD7F32)
-        else -> SfeduBlue
+        1 -> Tertiary // Gold
+        2 -> Color(0xFF94A3B8) // Silver
+        3 -> Color(0xFFB45309) // Bronze
+        else -> MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
     }
 
+    // Optimal solution: use standard surface for all, but add a premium border for Top 3
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = backgroundColor)
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        shape = RoundedCornerShape(20.dp),
+        // Use a solid, clear border for Top 3 without background tint to avoid "glare"
+        border = if (isTop3) BorderStroke(1.dp, rankColor.copy(alpha = 0.5f)) else null,
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = if (isTop3) 4.dp else 1.dp
+        ),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Row(
             modifier = Modifier
@@ -100,35 +122,60 @@ fun LeaderboardRow(user: User, rank: Int) {
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(rankColor),
-                contentAlignment = Alignment.Center
+            // Rank Badge: Always high contrast (White text on Rank Color)
+            Surface(
+                modifier = Modifier.size(44.dp),
+                shape = CircleShape,
+                color = rankColor,
+                shadowElevation = if (isTop3) 4.dp else 0.dp
             ) {
-                Text(
-                    text = rank.toString(),
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold
-                )
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = rank.toString(),
+                        color = Color.White,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 18.sp
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(20.dp))
 
+            // User Name: Solid and readable
             Text(
                 text = user.login,
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (rank <= 3) FontWeight.Bold else FontWeight.Medium
+                fontWeight = if (isTop3) FontWeight.ExtraBold else FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
             )
 
-            Text(
-                text = user.score.toString(),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = SfeduBlue
-            )
+            // Score: Encapsulated in a clean badge
+            Surface(
+                color = if (isTop3) rankColor.copy(alpha = 0.1f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (isTop3) {
+                        Icon(
+                            Icons.Filled.EmojiEvents,
+                            contentDescription = null,
+                            tint = rankColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                    }
+                    Text(
+                        text = user.score.toString(),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Black,
+                        color = if (isTop3) rankColor else MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
         }
     }
 }

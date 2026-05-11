@@ -16,8 +16,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.socialratingsfedu.ui.theme.SfeduBlue
 import com.example.socialratingsfedu.viewmodel.MainViewModel
+
+import com.example.socialratingsfedu.ui.theme.Primary
+import com.example.socialratingsfedu.ui.theme.Secondary
 
 @Composable
 fun PromoCodeScreen(viewModel: MainViewModel) {
@@ -33,29 +35,35 @@ fun PromoCodeScreen(viewModel: MainViewModel) {
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.height(48.dp))
+        Spacer(modifier = Modifier.height(64.dp))
 
-        Box(
-            modifier = Modifier
-                .size(120.dp)
-                .clip(RoundedCornerShape(32.dp))
-                .background(SfeduBlue.copy(alpha = 0.1f)),
-            contentAlignment = Alignment.Center
+        Surface(
+            modifier = Modifier.size(140.dp),
+            shape = RoundedCornerShape(40.dp),
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
         ) {
-            Icon(
-                Icons.Filled.ConfirmationNumber,
-                contentDescription = null,
-                tint = SfeduBlue,
-                modifier = Modifier.size(64.dp)
-            )
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    Icons.Filled.ConfirmationNumber,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(72.dp)
+                )
+            }
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(40.dp))
 
         Text(
-            text = "Активация промокода",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
+            text = "Активация бонусов",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Black,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        Text(
+            text = "Введите промокод для получения баллов",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
             textAlign = TextAlign.Center
         )
 
@@ -64,38 +72,53 @@ fun PromoCodeScreen(viewModel: MainViewModel) {
         OutlinedTextField(
             value = promoCode,
             onValueChange = { promoCode = it.uppercase() },
-            label = { Text("Промокод") },
-            placeholder = { Text("Напр. SFEDU_2024") },
+            label = { Text("Код активации") },
+            placeholder = { Text("Напр. HACK_PRO") },
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(20.dp),
             singleLine = true,
-            enabled = !isLoading
+            enabled = !isLoading,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f)
+            )
         )
 
         if (status != null) {
-            Text(
-                text = status!!,
-                color = if (status!!.contains("Ошибка")) MaterialTheme.colorScheme.error else SfeduBlue,
-                modifier = Modifier.padding(top = 16.dp),
-                textAlign = TextAlign.Center
-            )
+            val isError = status!!.contains("Ошибка") || status!!.contains("не найден") || status!!.contains("использован")
+            Surface(
+                modifier = Modifier
+                    .padding(top = 24.dp)
+                    .fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = if (isError) MaterialTheme.colorScheme.error.copy(alpha = 0.1f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+            ) {
+                Text(
+                    text = status!!,
+                    color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(16.dp),
+                    textAlign = TextAlign.Center,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(40.dp))
 
         Button(
             onClick = { viewModel.activatePromo(promoCode) },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = SfeduBlue),
+                .height(64.dp),
+            shape = RoundedCornerShape(20.dp),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp),
             enabled = promoCode.isNotBlank() && !isLoading
         ) {
             if (isLoading) {
-                CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(24.dp))
             } else {
-                Text("Активировать", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Text("Активировать", fontSize = 18.sp, fontWeight = FontWeight.Black)
             }
         }
     }
