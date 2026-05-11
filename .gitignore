@@ -1,0 +1,29 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+gen/
+
+# Gradle
+.gradle/
+build/
+
+# Android
+capture/
+*.apk
+*.aar
+*.jks
+*.keystore
+local.properties
+
+# Backend specific
+backend/.gradle/
+backend/build/
+backend/out/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+sfedu_postgres_data/
